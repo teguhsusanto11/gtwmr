@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTWMR: Malnutrisi Balita Indonesia</title>
+<meta name="claude:search" content="Situs tesis bergaya halaman peluncuran tentang pemodelan GTWMR untuk stunting, wasting, dan underweight balita di 34 provinsi Indonesia 2019–2024. Berisi peta heatmap interaktif, penurunan model langkah demi langkah dengan rumus, hasil koefisien lokal-temporal, dan alat untuk menjalankan GTWMR pada data CSV sendiri. Tampilan gelap sinematik dengan angka besar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/*
+VOICE: cinematic launch page; calm, exact, confident. Big numbers, few words per screen.
+IDEA: Indonesia's archipelago as the "product shot": every scene re-lights the same 34 provinces.
+PICTURE: a glowing province map that changes with year, variable and model output.
+COLOUR and TYPE: night ground, rose-to-plum prevalence ramp from the thesis heatmaps, teal for protective coefficients. Inter Tight display, Inter body.
+LAYOUT: full-bleed chapter openers, then 1240px content bands; tools sit directly under their headings.
+*/
+:root{color-scheme:dark;--bg:#07080b;--bg2:#0e1016;--bg3:#151823;--ink:#f2f0ec;--mute:#9a9caa;--line:#262a36;
+--rose:#ee7a7f;--plum:#8f4a7a;--peach:#f6c9b0;--teal:#4fd1c1;--teal2:#2a8f87;--gold:#ffd27a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,5vw,52px);font-weight:700}
+h3{font-size:clamp(22px,2.6vw,28px);font-weight:650;margin:0 0 .5em}
+p{margin:0 0 1em;max-width:68ch}
+h2+.lead,h2+p{margin-top:18px}
+a{color:var(--teal)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,110px) max(5vw,16px)}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.lead{font-size:clamp(18px,1.6vw,21px);color:#d6d4cf;max-width:60ch}
+nav.top{position:sticky;top:0;z-index:40;display:flex;gap:4px;align-items:center;padding:10px max(5vw,16px);background:rgba(7,8,11,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);overflow-x:auto}
+nav.top b{font-family:"Inter Tight";margin-right:auto;white-space:nowrap;padding-right:12px}
+nav.top a{color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:99px;white-space:nowrap;font-size:14.5px}
+nav.top a.on,nav.top a:hover{color:var(--ink);background:var(--bg3)}
+/* hero */
+.hero{min-height:calc(100vh - 50px);display:grid;grid-template-rows:auto 1fr auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 28px;position:relative;
+background:radial-gradient(80% 60% at 60% 70%,rgba(143,74,122,.28),transparent 70%),radial-gradient(50% 40% at 20% 20%,rgba(79,209,193,.08),transparent 70%)}
+.hero h1{font-size:clamp(40px,7.4vw,104px);font-weight:800;max-width:14ch}
+.hero .sub{margin-top:18px;color:#cfccc6;max-width:56ch;font-size:clamp(16px,1.5vw,19px)}
+.hero .mapbox{position:relative;margin-top:12px;min-height:260px}
+.hero .mapbox svg{width:100%;height:100%;max-height:62vh;display:block;filter:drop-shadow(0 30px 60px rgba(238,122,127,.18))}
+.hero .foot{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
+.yearbig{font-family:"Inter Tight";font-weight:800;font-size:clamp(56px,10vw,140px);line-height:.9;color:transparent;-webkit-text-stroke:1.5px rgba(242,240,236,.55)}
+.meta{font-size:14px;color:var(--mute);line-height:1.5}
+.meta strong{color:var(--ink);font-weight:600}
+/* stat wall */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.stat{background:var(--bg);padding:clamp(24px,3vw,40px)}
+.stat .n{font-family:"Inter Tight";font-weight:800;font-size:clamp(44px,6vw,80px);line-height:1;letter-spacing:-.03em}
+.stat .l{color:var(--mute);margin-top:8px;font-size:15px;max-width:26ch}
+.grad{background:linear-gradient(120deg,var(--peach),var(--rose) 50%,var(--plum));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gradt{background:linear-gradient(120deg,#b9fff4,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* chapter opener */
+.chapter{min-height:88vh;display:grid;align-content:end;padding:clamp(40px,6vw,96px) max(5vw,16px);position:relative;overflow:hidden;border-top:1px solid var(--line)}
+.chapter .k{font-family:"Inter Tight";font-weight:800;font-size:clamp(120px,26vw,380px);line-height:.8;position:absolute;right:-.04em;top:.02em;color:transparent;-webkit-text-stroke:1px rgba(242,240,236,.13);pointer-events:none}
+.chapter h2{font-size:clamp(44px,8vw,112px);font-weight:800;max-width:12ch}
+.chapter p{margin-top:20px}
+.ch1{background:radial-gradient(70% 70% at 80% 30%,rgba(238,122,127,.22),transparent 70%)}
+.ch2{background:radial-gradient(70% 70% at 80% 30%,rgba(79,209,193,.16),transparent 70%)}
+.ch3{background:radial-gradient(70% 70% at 80% 30%,rgba(255,210,122,.14),transparent 70%)}
+/* cards & grids */
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,2.4vw,30px)}
+.card h3{font-size:22px}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--bg3);color:#cfccc6;margin:0 6px 6px 0}
+.cond .big{font-family:"Inter Tight";font-weight:800;font-size:56px;line-height:1}
+/* controls */
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+select,input[type=number],input[type=text],textarea{font:inherit;font-size:16px;background:var(--bg3);color:var(--ink);border:1px solid #333849;border-radius:12px;padding:10px 12px;min-height:44px}
+textarea{width:100%;min-height:140px;font:13.5px/1.45 ui-monospace,Menlo,monospace}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:99px;border:1px solid #3a3f52;background:var(--bg3);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:#0b0c10;border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg3);border-radius:99px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;min-height:36px;padding:6px 14px;color:var(--mute)}
+.seg button.on{background:var(--ink);color:#0b0c10}
+input[type=range]{accent-color:var(--rose);width:min(100%,280px);min-height:44px}
+label.inl{display:inline-flex;gap:8px;align-items:center;color:var(--mute);font-size:14.5px}
+/* figures */
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.map svg{width:100%;height:auto;display:block}
+.map path{stroke:#07080b;stroke-width:.35;transition:fill .5s}
+.map path:hover{stroke:#fff;stroke-width:.8}
+.map path.sel{stroke:var(--gold);stroke-width:1.2}
+.legend{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.legend .bar{height:10px;width:min(240px,50vw);border-radius:99px}
+#tip{position:fixed;z-index:60;pointer-events:none;background:#fff;color:#111;font-size:13.5px;padding:8px 10px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transition:opacity .12s;max-width:260px}
+.hbar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.hbar .t{height:12px;border-radius:99px;background:var(--bg3);overflow:hidden}
+.hbar .t i{display:block;height:100%;border-radius:99px}
+.hbar span:last-child{font-variant-numeric:tabular-nums;text-align:right;min-width:3.5em}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13.5px}
+td.r,th.r{text-align:right;white-space:nowrap}
+.sig{color:var(--gold);font-weight:600}
+/* math */
+.eq{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:6px 18px;margin:14px 0;overflow-x:auto}
+.eq .katex-display{margin:.8em 0}
+.katex{font-size:1.08em}
+.step{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(18px,4vw,56px);padding:clamp(40px,5vw,72px) 0;border-top:1px solid var(--line)}
+.step aside{position:sticky;top:84px;align-self:start}
+.step aside .nm{font-family:"Inter Tight";font-weight:800;font-size:clamp(40px,5vw,64px);line-height:1}
+.step aside .ds{color:var(--mute);font-size:14px;margin-top:8px}
+.note{overflow-x:auto;border-left:3px solid var(--gold);padding:10px 16px;background:rgba(255,210,122,.06);border-radius:0 12px 12px 0;margin:16px 0;font-size:15px}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+/* heatmap */
+.hm{display:grid;gap:2px;font-size:11.5px}
+.hm div{padding:6px 4px;border-radius:4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm .rl{text-align:right;color:#cfccc6;background:none;font-size:12px}
+/* progress */
+.prog{height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),#b9fff4);transition:width .2s}
+.drop{border:1.5px dashed #3a3f52;border-radius:18px;padding:22px;text-align:center;color:var(--mute)}
+.drop.on{border-color:var(--teal);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+footer{border-top:1px solid var(--line);padding:48px max(5vw,16px);color:var(--mute);font-size:14px}
+
+.eq[data-d]{cursor:pointer;position:relative;transition:border-color .2s,background .2s}
+.eq[data-d]:hover,.eq[data-d]:focus-visible{border-color:var(--teal);background:#10141b}
+.eq[data-d]::after{content:"Lihat penurunan ↗";position:absolute;right:12px;top:8px;font:500 12px Inter,sans-serif;color:var(--teal);opacity:.0;transition:opacity .2s}
+.eq[data-d]:hover::after,.eq[data-d]:focus-visible::after{opacity:1}
+@media(hover:none){.eq[data-d]::after{opacity:.8}}
+.hint{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--teal);background:rgba(79,209,193,.08);border:1px solid rgba(79,209,193,.3);border-radius:99px;padding:6px 14px;margin-top:22px}
+dialog#dv{width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--bg2);color:var(--ink);box-shadow:0 40px 120px rgba(0,0,0,.7)}
+dialog#dv::backdrop{background:rgba(3,4,6,.72);backdrop-filter:blur(6px)}
+dialog#dv[open]{display:flex;flex-direction:column}
+.dvh{padding:20px clamp(18px,3vw,30px) 14px;border-bottom:1px solid var(--line)}
+.dvh h3{margin:0 40px 12px 0;font-size:clamp(20px,2.4vw,26px)}
+#dvX{position:absolute;right:14px;top:14px;width:44px;height:44px;padding:0;font-size:20px}
+#dvLin{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.lchip{font-size:13px;background:var(--bg3);border-radius:99px;padding:5px 11px;color:#cfccc6}
+.lchip.last{background:rgba(79,209,193,.14);color:#b9fff4}
+.larr{color:var(--mute)}
+#dvBody{overflow-y:auto;padding:18px clamp(18px,3vw,30px);flex:1;min-height:200px}
+.dstep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.dstep h4{margin:4px 0 6px;font:600 16.5px Inter,sans-serif}
+.dstep p{font-size:15.5px;color:#d6d4cf;margin:0 0 6px}
+.dn{width:30px;height:30px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;font:700 14px "Inter Tight",sans-serif;color:var(--teal)}
+.dm{overflow-x:auto}.dm .katex-display{margin:.5em 0}
+.dfin{margin-top:16px;border:1px solid var(--teal);border-radius:16px;padding:8px 18px;background:rgba(79,209,193,.06);overflow-x:auto}
+.new{animation:pop .45s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.new{animation:none}}
+.dvf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px clamp(18px,3vw,30px);border-top:1px solid var(--line)}
+#dvDots{display:flex;gap:6px;margin-right:auto;flex-wrap:wrap}
+.dot{width:12px;height:12px;min-height:12px;padding:0;border-radius:50%;border:1px solid #4a4f62;background:transparent}
+.dot.on{background:var(--teal);border-color:var(--teal)}
+.dot.fin{border-radius:3px}
+#dvCount{color:var(--mute);font-size:14px}
+#dvRefW{margin:0;padding:0;border:0;background:none}
+#dvRefW summary{font-size:13.5px;color:var(--mute);font-weight:500;margin-top:10px}
+#dvRef{font-size:13.5px;color:var(--mute);margin:6px 0 0;padding-left:18px}
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.map path{transition:none}}
+@media(max-width:820px){.step{grid-template-columns:1fr}.step aside{position:static}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.hm{font-size:9.5px}.hbar{grid-template-columns:minmax(0,7em) 1fr auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="top" aria-label="Bagian">
+  <b>GTWMR · Gizi Balita</b>
+  <a href="#latar">Latar</a><a href="#eksplorasi">Eksplorasi</a><a href="#model">Model</a><a href="#hasil">Hasil</a><a href="#studio">Coba model</a>
+</nav>
+
+<header class="hero" id="top">
+  <div>
+    <h1>Gizi balita tidak seragam. Modelnya pun tidak boleh.</h1>
+    <p class="sub">Pemodelan <em>Geographically and Temporally Weighted Multivariate Regression</em> (GTWMR) untuk stunting, wasting, dan underweight di 34 provinsi Indonesia, 2019–2024.</p>
+  </div>
+  <div class="mapbox map" id="heroMap" aria-label="Peta prevalensi stunting per provinsi"></div>
+  <div class="foot">
+    <div class="meta"><strong>Teguh Susanto</strong> · Tesis Magister Matematika, Universitas Airlangga, 2026<br>Pembimbing: Dr. Toha Saifudin, M.Si. dan Prof. Dr. Nur Chamidah, M.Si.</div>
+    <div style="text-align:right"><div class="yearbig" id="heroYear">2019</div><div class="meta" id="heroCap">Prevalensi stunting per provinsi</div></div>
+  </div>
+</header>
+
+<section class="stats" aria-label="Angka kunci">
+  <div class="stat rv"><div class="n grad">21,5%</div><div class="l">Prevalensi stunting nasional 2023, masih jauh dari target 14%</div></div>
+  <div class="stat rv"><div class="n">170</div><div class="l">Observasi panel: 34 provinsi × 5 tahun (2019, 2021–2024)</div></div>
+  <div class="stat rv"><div class="n">3 × 9</div><div class="l">Tiga respon malnutrisi dimodelkan bersama, dengan sembilan prediktor</div></div>
+  <div class="stat rv"><div class="n gradt" id="kR2">97,5%</div><div class="l">R² GTWMR untuk stunting, dibanding 47,7% pada regresi global</div></div>
+</section>
+
+<!-- LATAR -->
+<section class="band" id="latar"><div class="wrap">
+  <div class="g2">
+    <div class="rv">
+      <h2>Menuju Indonesia Emas 2045, satu dari lima balita masih pendek untuk usianya.</h2>
+    </div>
+    <div class="rv">
+      <p class="lead">Tujuan ke-2 SDGs menargetkan berakhirnya segala bentuk malnutrisi pada 2030. Kemenkes mencatat pada 2023 stunting 21,5%, wasting 8,5%, dan underweight 15,9%. Angka ini bukan hanya soal kesehatan, tetapi juga kualitas sumber daya manusia saat Indonesia berusia seratus tahun.</p>
+      <p class="mute">Menurut TP2S, malnutrisi dipengaruhi penyebab langsung (asupan gizi dan status kesehatan) dan penyebab tidak langsung: ketahanan pangan, pola asuh, akses layanan kesehatan, air, dan sanitasi. Semua faktor ini berbeda antarwilayah dan berubah dari tahun ke tahun.</p>
+    </div>
+  </div>
+  <div class="g3" style="margin-top:48px">
+    <div class="card cond rv"><div class="big grad">Stunting</div><p class="mute small">Indeks PB/U</p><p>Kondisi kronis akibat kekurangan gizi jangka panjang: tinggi badan lebih pendek dari anak seusianya.</p></div>
+    <div class="card cond rv"><div class="big grad">Wasting</div><p class="mute small">Indeks BB/PB</p><p>Kondisi akut: berat badan turun drastis dalam waktu singkat dibanding panjang badannya.</p></div>
+    <div class="card cond rv"><div class="big grad">Underweight</div><p class="mute small">Indeks BB/U</p><p>Berat badan di bawah standar untuk usianya. Ketiganya sering muncul bersamaan dan saling berkorelasi.</p></div>
+  </div>
+
+  <div style="margin-top:72px" class="rv">
+    <h3>Celah penelitian</h3>
+    <p class="mute">Penelitian sebelumnya sudah membuktikan bahwa model spasial lebih baik daripada model global, tetapi masing-masing hanya menutup sebagian masalah.</p>
+    <div class="scroll"><table class="stack" style="margin-top:10px">
+      <thead><tr><th>Pendekatan</th><th>Contoh</th><th>Spasial</th><th>Temporal</th><th>Multi-respon</th><th>Cakupan</th></tr></thead>
+      <tbody>
+        <tr><td>GWR / MGWR</td><td>Seboka dkk. 2022; Nduwayezu dkk. 2024</td><td>Ya</td><td>Tidak</td><td>Tidak (stunting saja)</td><td>Etiopia, Rwanda</td></tr>
+        <tr><td>GWMPR</td><td>Fadmi dkk. 2024</td><td>Ya</td><td>Tidak</td><td>Ya</td><td>Satu provinsi (Sultra)</td></tr>
+        <tr><td>GW Panel Regression</td><td>Fauziyah 2024</td><td>Ya</td><td>Ya</td><td>Tidak</td><td>Nasional</td></tr>
+        <tr><td><strong>GTWMR (tesis ini)</strong></td><td>Susanto 2026</td><td><strong>Ya</strong></td><td><strong>Ya</strong></td><td><strong>Ya, 3 respon</strong></td><td><strong>34 provinsi × 5 tahun</strong></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div style="margin-top:72px" id="tujuan">
+    <h2 class="rv" style="max-width:20ch">Empat pertanyaan yang dijawab tesis ini</h2>
+    <div class="g2" style="margin-top:32px">
+      <div class="card rv"><h3>Formulasi</h3><p>Merumuskan estimator parameter lokal-temporal dengan WLS multivariat, estimator matriks varians-kovarians residual dengan derajat bebas efektif Satterthwaite, serta statistik uji kesesuaian, simultan, dan parsial untuk GTWMR.</p><a href="#model">Lihat pembentukan model</a></div>
+      <div class="card rv"><h3>Karakteristik</h3><p>Mengetahui karakteristik stunting, wasting, dan underweight Indonesia 2019–2024 serta faktor yang diduga memengaruhinya.</p><a href="#eksplorasi">Lihat eksplorasi data</a></div>
+      <div class="card rv"><h3>Pemodelan</h3><p>Menerapkan GTWMR pada prevalensi ketiga indikator malnutrisi balita di 34 provinsi.</p><a href="#hasil">Lihat hasil estimasi</a></div>
+      <div class="card rv"><h3>Interpretasi</h3><p>Menafsirkan koefisien lokal-temporal menjadi klasifikasi provinsi dan rekomendasi kebijakan yang terdiferensiasi.</p><a href="#kebijakan">Lihat implikasi kebijakan</a></div>
+    </div>
+    <p class="mute small" style="margin-top:20px">Batasan: fungsi pembobot kernel <em>Fixed Gaussian</em>, bandwidth optimum dipilih dengan AICc.</p>
+  </div>
+</div></section>
+
+<!-- BAGIAN 1 -->
+<section class="chapter ch1" id="eksplorasi"><div class="k">1</div><div class="wrap" style="width:100%">
+  <p class="mute">Bagian satu</p>
+  <h2 class="rv">Eksplorasi data</h2>
+  <p class="lead rv">Sebelum membangun model, kita lihat datanya: di mana malnutrisi tinggi, bagaimana trennya, dan seberapa erat ketiga indikator saling terkait.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="g2" style="align-items:end">
+    <div><h3>Peta heatmap per provinsi</h3><p class="mute">Pilih variabel dan tahun. Arahkan kursor ke provinsi untuk melihat nilainya; garis kuning menandai provinsi yang dipilih.</p></div>
+    <div class="ctrl" style="justify-content:flex-end">
+      <select id="exVar" aria-label="Variabel"></select>
+      <div class="seg" id="exYear" role="group" aria-label="Tahun"></div>
+      <button id="exPlay" aria-label="Putar animasi tahun">Putar</button>
+    </div>
+  </div>
+  <div class="map" id="exMap"></div>
+  <div class="legend" id="exLeg"></div>
+  <div class="g2" style="margin-top:40px">
+    <div class="card"><h3 id="rankT">Peringkat provinsi</h3><div id="rank"></div></div>
+    <div class="card"><h3>Tren nasional (rata-rata provinsi)</h3><div class="fig" id="trend" style="min-height:300px"></div>
+      <div class="legend" id="trendLeg"></div>
+      <p class="mute small" style="margin-top:12px">Tahun 2020 tidak tersedia karena survei terhenti saat pandemi COVID-19. Stunting turun dari 29,8% menjadi 22,0%.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h3>Statistik deskriptif</h3>
+  <div class="scroll"><table id="descT"></table></div>
+  <p class="mute small" style="margin-top:8px">Sumber: Dashboard Percepatan Penurunan Stunting (dashboard.stunting.go.id), diolah. Semua variabel dalam persen.</p>
+  <div class="g2" style="margin-top:40px">
+    <div class="card"><h3>Ketiga respon saling berkorelasi kuat</h3><div id="corr"></div>
+      <p class="mute small" style="margin-top:12px">Korelasi Pearson 0,72–0,82. Ini alasan ketiganya dimodelkan secara multivariat, bukan satu per satu.</p></div>
+    <div class="card"><h3>Tidak ada multikolinearitas</h3><div id="vif"></div>
+      <p class="mute small">VIF maksimum 2,53, jauh di bawah ambang 10.</p></div>
+  </div>
+  <div class="g2" style="margin-top:24px">
+    <div class="card"><h3>Dependensi spasial (Moran's I)</h3>
+      <p class="mute small">Rata-rata respon per provinsi, pembobot k = 4 tetangga terdekat, distandarkan per baris.</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Respon</th><th class="r">I</th><th class="r">Z</th><th class="r">p</th><th>Keputusan</th></tr></thead><tbody>
+      <tr><td>Stunting</td><td class="r">0,277</td><td class="r">2,99</td><td class="r">0,001</td><td>Ada dependensi</td></tr>
+      <tr><td>Wasting</td><td class="r">0,200</td><td class="r">2,24</td><td class="r">0,012</td><td>Ada dependensi</td></tr>
+      <tr><td>Underweight</td><td class="r">0,287</td><td class="r">3,09</td><td class="r">0,001</td><td>Ada dependensi</td></tr>
+      <tr><td>Multivariat (Wartenberg)</td><td class="r">0,129</td><td class="r">0,92</td><td class="r">0,360</td><td>Tidak signifikan</td></tr>
+      </tbody></table></div></div>
+    <div class="card"><h3>Heterogenitas (Breusch-Pagan)</h3>
+      <p class="mute small">Pada residual MLR, df = 9.</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>Respon</th><th class="r">BP</th><th class="r">p</th><th>Keputusan</th></tr></thead><tbody>
+      <tr><td>Stunting</td><td class="r">21,98</td><td class="r">0,009</td><td>Heterogen</td></tr>
+      <tr><td>Wasting</td><td class="r">30,76</td><td class="r">0,0003</td><td>Heterogen</td></tr>
+      <tr><td>Underweight</td><td class="r">20,12</td><td class="r">0,017</td><td>Heterogen</td></tr>
+      </tbody></table></div>
+      <p class="small" style="margin-top:12px">Kesimpulan prasyarat: varians residual tidak homogen dan nilai antarprovinsi saling bergantung. Satu set koefisien global tidak cukup.</p></div>
+  </div>
+</div></section>
+
+<!-- BAGIAN 2 -->
+<section class="chapter ch2" id="model"><div class="k">2</div><div class="wrap" style="width:100%">
+  <p class="mute">Bagian dua</p>
+  <h2 class="rv">Pembentukan model</h2>
+  <p class="lead rv">Dari regresi multivariat global, ke regresi berbobot ruang, ke ruang-waktu, sampai model baru GTWMR. Setiap langkah lengkap dengan turunannya.</p>
+  <p class="hint rv">Klik rumus mana pun untuk membuka penurunannya, dari rujukan awal sampai model jadi.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap" id="steps">
+
+<div class="step"><aside><div class="nm">MLR</div><div class="ds">Regresi linier multivariat sebagai titik awal (Johnson &amp; Wichern, 2007)</div></aside><div>
+  <p>Untuk <i>q</i> respon yang saling berkorelasi dan <i>p</i> prediktor pada <i>n</i> observasi:</p>
+  <div class="eq" data-d="mlr-model" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\mathbf{Y}_{n\times q}=\mathbf{X}_{n\times(p+1)}\,\mathbf{B}_{(p+1)\times q}+\boldsymbol{\varepsilon}_{n\times q},\qquad \boldsymbol{\varepsilon}_i\sim N_q(\mathbf{0},\boldsymbol{\Sigma})$$</div>
+  <p>Kuadrat terkecil meminimumkan \(\operatorname{tr}\big[(\mathbf{Y}-\mathbf{XB})^{\top}(\mathbf{Y}-\mathbf{XB})\big]\). Turunan terhadap <b>B</b> disamakan dengan nol:</p>
+  <div class="eq" data-d="mlr-ols" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$-2\mathbf{X}^{\top}(\mathbf{Y}-\mathbf{X}\mathbf{B})=\mathbf{0}\;\Rightarrow\;\hat{\mathbf{B}}=(\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}\mathbf{Y},\qquad \hat{\boldsymbol{\Sigma}}=\frac{(\mathbf{Y}-\mathbf{X}\hat{\mathbf{B}})^{\top}(\mathbf{Y}-\mathbf{X}\hat{\mathbf{B}})}{n-p-1}$$</div>
+  <p>Uji simultan memakai Wilks' Lambda, rasio determinan SSCP residual model penuh terhadap model intersep saja, lalu dikonversi ke F dengan pendekatan Rao:</p>
+  <div class="eq" data-d="mlr-wilks" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\Lambda=\frac{|\mathbf{E}^{\top}\mathbf{E}|}{|\mathbf{E}_0^{\top}\mathbf{E}_0|},\quad s=\sqrt{\tfrac{p^2q^2-4}{p^2+q^2-5}},\quad F=\frac{1-\Lambda^{1/s}}{\Lambda^{1/s}}\cdot\frac{ms-\tfrac{pq}{2}+1}{pq}$$</div>
+  <p>Hasil pada data: \(\Lambda=0{,}318\), \(F(27;\,462{,}08)=8{,}22\), \(p\approx10^{-25}\). Prediktor berpengaruh, tetapi R² hanya <b>0,477; 0,415; 0,530</b> dan seluruh asumsi residual dilanggar:</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Asumsi</th><th>Uji</th><th>Hasil</th><th>Keputusan</th></tr></thead><tbody>
+    <tr><td>Normalitas multivariat</td><td>Mardia</td><td>Skewness 44,70 (p = 2,5×10⁻⁶); kurtosis Z = 2,42 (p = 0,015)</td><td>Tidak normal</td></tr>
+    <tr><td>Non-autokorelasi</td><td>Durbin-Watson</td><td>1,196 / 1,416 / 1,493 (semua p &lt; 0,001)</td><td>Ada autokorelasi</td></tr>
+    <tr><td>Homoskedastisitas</td><td>Breusch-Pagan</td><td>p = 0,009 / 0,0003 / 0,017</td><td>Heteroskedastis</td></tr>
+  </tbody></table></div>
+  <details><summary>Koefisien MLR global (10 dari 27 signifikan)</summary><div class="scroll" id="mlrT"></div></details>
+</div></div>
+
+<div class="step"><aside><div class="nm">GWR</div><div class="ds">Koefisien yang berubah menurut lokasi (Brunsdon, Fotheringham &amp; Charlton, 1996)</div></aside><div>
+  <p>Daripada satu koefisien untuk seluruh Indonesia, GWR menaksir satu set koefisien di setiap lokasi \((u_i,v_i)\):</p>
+  <div class="eq" data-d="gwr" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$y_i=\beta_0(u_i,v_i)+\sum_{k=1}^{p}\beta_k(u_i,v_i)\,x_{ik}+\varepsilon_i,\qquad \hat{\boldsymbol\beta}(u_i,v_i)=\big(\mathbf{X}^{\top}\mathbf{W}(u_i,v_i)\mathbf{X}\big)^{-1}\mathbf{X}^{\top}\mathbf{W}(u_i,v_i)\mathbf{y}$$</div>
+  <p>Matriks <b>W</b> diagonal dan berisi bobot kernel Gaussian: semakin dekat lokasi <i>j</i> ke titik regresi <i>i</i>, semakin besar pengaruhnya.</p>
+  <div class="eq" data-d="gwr-kernel" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$w_{ij}=\exp\!\left(-\frac{(d^S_{ij})^2}{h_S^2}\right),\qquad d^S_{ij}=\sqrt{(u_i-u_j)^2+(v_i-v_j)^2}$$</div>
+</div></div>
+
+<div class="step"><aside><div class="nm">GTWR</div><div class="ds">Menambahkan dimensi waktu (Huang dkk., 2010; Wu dkk., 2014)</div></aside><div>
+  <p>Hubungan antarvariabel juga bisa berubah antar tahun. GTWR mengganti jarak spasial dengan jarak spasio-temporal, dan bobotnya dibuat <i>separable</i>, yaitu hasil kali kernel ruang dan kernel waktu:</p>
+  <div class="eq" data-d="gtwr" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$y_{il}=\beta_0(u_i,v_i,t_l)+\sum_{k=1}^{p}\beta_k(u_i,v_i,t_l)\,x_{ikl}+\varepsilon_{il},\qquad \alpha_{ij,lm}=\alpha^S_{ij}\times\alpha^T_{lm}$$</div>
+  <p>Kelemahannya, GTWR hanya untuk satu respon.</p>
+</div></div>
+
+<div class="step"><aside><div class="nm">GWMR</div><div class="ds">Lokal dan multivariat (Harini dkk., 2012)</div></aside><div>
+  <p>GWMR menyusun koefisien lokal dalam matriks \(\mathbf{B}(u_i,v_i)\) berukuran \((p+1)\times q\) dan memanfaatkan keterkaitan antar respon melalui \(\boldsymbol\Sigma\). Bobotnya masih spasial saja.</p>
+  <div class="note">Titik temu kedua kerangka: estimator lokal GWMR dan GTWR sama-sama berbentuk \((\mathbf{X}^{\top}\mathbf{W}\mathbf{X})^{-1}\mathbf{X}^{\top}\mathbf{W}\mathbf{Y}\). Mengganti <b>W</b> spasial dengan <b>W</b> spasio-temporal tidak mengubah struktur estimator; ruang indeks observasi hanya bertambah dari <i>n</i> menjadi <i>nT</i>.</div>
+</div></div>
+
+<div class="step"><aside><div class="nm gradt">GTWMR</div><div class="ds">Model baru: formulasi (Subbab 4.1.2)</div></aside><div>
+  <p>Dengan <i>n</i> lokasi, <i>T</i> periode, dan <i>N = nT</i> observasi, model untuk respon ke-<i>h</i> di titik regresi \((u_i,v_i,t_l)\):</p>
+  <div class="eq" data-d="gtwmr-model" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$y_{ilh}=\beta_{0h}(u_i,v_i,t_l)+\sum_{k=1}^{p}\beta_{kh}(u_i,v_i,t_l)\,x_{ikl}+\varepsilon_{ilh},\qquad \boldsymbol\varepsilon_{il}\sim N_q(\mathbf 0,\boldsymbol\Sigma)$$</div>
+  <p>Setiap pasangan \((i,l)\) dipetakan ke indeks linier \(z=(i-1)T+l\), sehingga bentuk matriks lokalnya:</p>
+  <div class="eq" data-d="gtwmr-matrix" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\mathbf{Y}_{N\times q}=\mathbf{X}_{N\times(p+1)}\,\mathbf{B}(u_i,v_i,t_l)+\boldsymbol\varepsilon$$</div>
+  <p>Ada satu matriks <b>B</b> berukuran \((p+1)\times q\) untuk setiap titik regresi. Pada tesis ini terdapat 170 matriks berukuran 10 × 3, atau 5.100 koefisien lokal.</p>
+</div></div>
+
+<div class="step"><aside><div class="nm">W</div><div class="ds">Matriks pembobot spasio-temporal (Subbab 4.1.3)</div></aside><div>
+  <p>Empat langkah: jarak spasial Euclidean, jarak temporal absolut, kernel Gaussian di tiap dimensi, lalu hasil kalinya.</p>
+  <div class="eq" data-d="weights" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$d^S_{ij}=\sqrt{(u_i-u_j)^2+(v_i-v_j)^2},\qquad d^T_{lm}=|t_l-t_m|$$
+  $$\alpha_{ij,lm}=\exp\!\left[-\tfrac12\left(\frac{d^S_{ij}}{h_S}\right)^{2}\right]\exp\!\left[-\tfrac12\left(\frac{d^T_{lm}}{h_T}\right)^{2}\right],\qquad \mathbf{W}(u_i,v_i,t_l)=\operatorname{diag}(\alpha_{i1,l1},\dots,\alpha_{in,lT})$$</div>
+  <p class="mute small">Faktor ½ mengikuti implementasi R (<code>exp(-0.5*(d/h)^2)</code>) yang menghasilkan semua angka tesis; naskah Bab II–IV menuliskan kernel tanpa faktor ½. Keduanya setara dengan penskalaan ulang bandwidth sebesar √2.</p>
+  <p>Coba sendiri: pilih titik regresi dan geser bandwidth. Peta menunjukkan bobot setiap provinsi pada tahun yang dipilih.</p>
+  <div class="ctrl">
+    <select id="wProv" aria-label="Provinsi titik regresi"></select>
+    <select id="wYear" aria-label="Tahun titik regresi"></select>
+    <select id="wView" aria-label="Tahun yang ditampilkan"></select>
+  </div>
+  <div class="ctrl">
+    <label class="inl">h<sub>S</sub> <input type="range" id="wHS" min="0.5" max="12" step="0.1" value="2"> <b id="wHSv">2,0</b>°</label>
+    <label class="inl">h<sub>T</sub> <input type="range" id="wHT" min="0.5" max="5" step="0.1" value="2"> <b id="wHTv">2,0</b> th</label>
+  </div>
+  <div class="map" id="wMap"></div>
+  <div class="legend"><span>bobot 0</span><span class="bar" style="background:linear-gradient(90deg,#14161e,#2a8f87,#4fd1c1,#e8fffb)"></span><span>1</span><span id="wInfo"></span></div>
+</div></div>
+
+<div class="step"><aside><div class="nm">WLS</div><div class="ds">Penurunan estimator parameter (Subbab 4.1.4)</div></aside><div>
+  <p>Untuk setiap respon <i>h</i>, fungsi tujuan kuadrat terkecil berbobot:</p>
+  <div class="eq" data-d="wls" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$Q_h(\boldsymbol\beta_h)=\sum_{z=1}^{N}\alpha_z(u_i,v_i,t_l)\big(y_{zh}-\mathbf{x}_z^{\top}\boldsymbol\beta_h\big)^2=(\mathbf{Y}_h-\mathbf{X}\boldsymbol\beta_h)^{\top}\mathbf{W}(\mathbf{Y}_h-\mathbf{X}\boldsymbol\beta_h)$$</div>
+  <p>Ekspansi dan turunkan terhadap \(\boldsymbol\beta_h\):</p>
+  <div class="eq" data-d="wls" data-s="2" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$Q_h=\mathbf{Y}_h^{\top}\mathbf{W}\mathbf{Y}_h-2\boldsymbol\beta_h^{\top}\mathbf{X}^{\top}\mathbf{W}\mathbf{Y}_h+\boldsymbol\beta_h^{\top}\mathbf{X}^{\top}\mathbf{W}\mathbf{X}\boldsymbol\beta_h$$
+  $$\frac{\partial Q_h}{\partial\boldsymbol\beta_h}=-2\mathbf{X}^{\top}\mathbf{W}\mathbf{Y}_h+2\mathbf{X}^{\top}\mathbf{W}\mathbf{X}\boldsymbol\beta_h=\mathbf 0\;\Rightarrow\;\mathbf{X}^{\top}\mathbf{W}\mathbf{X}\,\hat{\boldsymbol\beta}_h=\mathbf{X}^{\top}\mathbf{W}\mathbf{Y}_h$$</div>
+  <p>Turunan kedua \(2\mathbf{X}^{\top}\mathbf{W}\mathbf{X}\) definit positif (bobot positif, <b>X</b> berpangkat penuh), jadi solusinya minimum. Karena <b>W</b> yang sama dipakai untuk ketiga respon, kolom-kolomnya disusun bersama:</p>
+  <div class="eq" data-d="wls" data-s="6" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\boxed{\;\hat{\mathbf{B}}(u_i,v_i,t_l)=\big(\mathbf{X}^{\top}\mathbf{W}(u_i,v_i,t_l)\mathbf{X}\big)^{-1}\mathbf{X}^{\top}\mathbf{W}(u_i,v_i,t_l)\,\mathbf{Y}\;}$$</div>
+</div></div>
+
+<div class="step"><aside><div class="nm">S, Σ</div><div class="ds">Matriks hat dan estimator varians-kovarians (Subbab 4.1.5)</div></aside><div>
+  <p>Nilai dugaan di titik regresinya sendiri adalah kombinasi linier seluruh <b>Y</b>:</p>
+  <div class="eq" data-d="hat" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\hat{\mathbf y}_z^{\top}=\mathbf x_z^{\top}(\mathbf X^{\top}\mathbf W_z\mathbf X)^{-1}\mathbf X^{\top}\mathbf W_z\mathbf Y=\mathbf s_z^{\top}\mathbf Y,\qquad \mathbf S_{ST}=\begin{bmatrix}\mathbf s_1^{\top}\\ \vdots\\ \mathbf s_N^{\top}\end{bmatrix},\qquad \hat{\mathbf Y}=\mathbf S_{ST}\mathbf Y$$</div>
+  <p>Tidak seperti model global, \(\mathbf S_{ST}\) tidak simetris dan tidak idempoten, sehingga derajat bebas residual dikoreksi dengan pencocokan momen Satterthwaite:</p>
+  <div class="eq" data-d="sspe" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\text{SSPE}=\mathbf Y^{\top}(\mathbf I-\mathbf S_{ST})^{\top}(\mathbf I-\mathbf S_{ST})\mathbf Y,\quad \delta_1=\operatorname{tr}\big[(\mathbf I-\mathbf S_{ST})^{\top}(\mathbf I-\mathbf S_{ST})\big],\quad \delta_2=\operatorname{tr}\big[\{(\mathbf I-\mathbf S_{ST})^{\top}(\mathbf I-\mathbf S_{ST})\}^2\big]$$
+  $$\hat{\boldsymbol\Sigma}_\Omega=\frac{\text{SSPE}}{\delta_1^2/\delta_2}$$</div>
+  <p>Hasil: \(\operatorname{tr}(\mathbf S_{ST})=112{,}571\), \(\delta_1=39{,}853\), \(\delta_2=25{,}549\), sehingga derajat bebas efektif \(\delta_1^2/\delta_2=62{,}166\).</p>
+  <div class="eq" data-d="sigma" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\hat{\boldsymbol\Sigma}_\Omega=\begin{bmatrix}2{,}424&0{,}721&0{,}784\\0{,}721&0{,}642&0{,}303\\0{,}784&0{,}303&1{,}325\end{bmatrix}$$</div>
+</div></div>
+
+<div class="step"><aside><div class="nm">AICc</div><div class="ds">Memilih bandwidth optimum (Hurvich dkk., 1998)</div></aside><div>
+  <p>Bandwidth terlalu kecil membuat model <i>overfit</i>, terlalu besar membuatnya kembali menjadi model global. Kriteria multivariat yang diminimumkan:</p>
+  <div class="eq" data-d="aicc" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\text{AICc}(h_S,h_T)=N\ln\left|\tfrac{1}{N}\hat{\mathbf E}^{\top}\hat{\mathbf E}\right|+N\,\frac{N+\operatorname{tr}(\mathbf S_{ST})}{N-\operatorname{tr}(\mathbf S_{ST})-q-1}$$</div>
+  <p>Grid pencarian: 16 nilai \(h_S\) dari 1,37° sampai \(d^S_{\max}/2=23{,}06°\) (jarak maksimum antar ibu kota 46,11°) dan \(h_T\in\{1,2,3,4\}\) tahun, sehingga ada 64 kombinasi. Optimum di <b>h<sub>S</sub> = 2°</b> dan <b>h<sub>T</sub> = 2 tahun</b> dengan <b>AICc = 402,02</b>.</p>
+  <div id="aiccHM"></div>
+  <p class="mute small" style="margin-top:8px">Warna lebih terang berarti AICc lebih kecil. Sel bertanda adalah optimum. Arahkan kursor untuk melihat nilai.</p>
+</div></div>
+
+<div class="step"><aside><div class="nm">Uji</div><div class="ds">Tiga statistik uji (Subbab 4.1.6–4.1.8)</div></aside><div>
+  <h3>Kesesuaian model: GTWMR vs MLR</h3>
+  <p>\(H_0:\beta_{kh}(u_i,v_i,t_l)=\beta_{kh}\) untuk semua titik, melawan \(H_1\): minimal satu koefisien bervariasi dalam ruang-waktu. Mengikuti kerangka Leung, Mei &amp; Zhang (2000), Wilks' Lambda dibentuk dari matriks varians-kovarians residual kedua model:</p>
+  <div class="eq" data-d="fit" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\Lambda_L=\frac{|\hat{\boldsymbol\Sigma}_\Omega|}{|\hat{\boldsymbol\Sigma}_\omega|},\qquad \hat{\boldsymbol\Sigma}_\omega=\frac{\mathbf Y^{\top}(\mathbf I-\mathbf M)\mathbf Y}{N-p-1},\quad \mathbf M=\mathbf X(\mathbf X^{\top}\mathbf X)^{-1}\mathbf X^{\top}$$</div>
+  <p>Implementasi R menghitung \(\Lambda\) dari SSPE/<i>N</i> kedua model dan mengonversinya ke</p>
+  <div class="eq" data-d="fit" data-s="4" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$F=\frac{1-\Lambda}{\Lambda}\cdot\frac{df_2}{df_1},\qquad df_1=\operatorname{tr}(\mathbf S_{ST})-(p+1),\quad df_2=\delta_1^2/\delta_2$$</div>
+  <p>Hasil: \(\Lambda=0{,}000416\), \(F(102{,}57;\,62{,}17)=1456{,}47\), \(p=2{,}3\times10^{-83}\). Tolak \(H_0\): GTWMR lebih baik dari MLR.</p>
+  <h3 style="margin-top:28px">Pengaruh simultan</h3>
+  <p>\(H_0\): semua \(\beta_{kh}(u_i,v_i,t_l)=0\) untuk \(k=1,\dots,p\). Di bawah \(H_0\) model tereduksi menjadi intersep saja dengan matriks hat \(\mathbf J/N\):</p>
+  <div class="eq" data-d="sim" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\Lambda_{sim}=\frac{|\hat{\boldsymbol\Sigma}_\Omega|}{|\hat{\boldsymbol\Sigma}^{*}_\omega|},\qquad \hat{\boldsymbol\Sigma}^{*}_\omega=\tfrac1N\mathbf Y^{\top}\!\left(\mathbf I-\tfrac1N\mathbf J\right)\mathbf Y,\qquad df_1=pq=27$$</div>
+  <p>Hasil: \(\Lambda=0{,}000132\), \(F(27;\,62{,}17)=17.397{,}7\), \(p=8{,}2\times10^{-111}\).</p>
+  <h3 style="margin-top:28px">Pengaruh parsial di setiap titik</h3>
+  <p>Dengan \(\mathbf C=(\mathbf X^{\top}\mathbf W_z\mathbf X)^{-1}\mathbf X^{\top}\mathbf W_z\), estimator \(\hat{\mathbf B}=\mathbf{CY}\), sehingga</p>
+  <div class="eq" data-d="partial" data-s="0" tabindex="0" role="button" aria-label="Lihat penurunan rumus">$$\operatorname{Var}\big(\hat{\boldsymbol\beta}_h\big)=\sigma_h^2\,\mathbf C\mathbf C^{\top}=\sigma_h^2\,(\mathbf X^{\top}\mathbf W_z\mathbf X)^{-1}\mathbf X^{\top}\mathbf W_z^{2}\mathbf X(\mathbf X^{\top}\mathbf W_z\mathbf X)^{-1}$$
+  $$t=\frac{\hat\beta_{kh}(u_i,v_i,t_l)}{\sqrt{g_{kk}\,\hat\sigma^2_h}},\qquad \hat\sigma_h^2=[\hat{\boldsymbol\Sigma}_\Omega]_{hh},\qquad t\sim t_{\delta_1^2/\delta_2}$$</div>
+  <p>Totalnya \(34\times5\times9\times3=4.590\) uji. Pada \(\alpha=5\%\), <b>1.460 (31,8%)</b> signifikan; dengan koreksi FDR Benjamini-Hochberg tersisa 926 (20,2%).</p>
+</div></div>
+
+<div class="step"><aside><div class="nm">Alur</div><div class="ds">Algoritma lengkap</div></aside><div>
+  <ol>
+    <li>Susun <b>Y</b> (N × q), <b>X</b> (N × (p+1)) dengan kolom intersep, koordinat (u, v), dan waktu t.</li>
+    <li>Estimasi MLR global sebagai pembanding, lalu uji asumsi residual, Breusch-Pagan, dan Moran's I.</li>
+    <li>Untuk setiap (h<sub>S</sub>, h<sub>T</sub>) pada grid: hitung W<sub>z</sub>, B̂<sub>z</sub>, baris s<sub>z</sub>, residual, dan AICc. Ambil yang minimum.</li>
+    <li>Dengan bandwidth optimum: hitung 170 matriks B̂, S<sub>ST</sub>, δ₁, δ₂, dan Σ̂<sub>Ω</sub>.</li>
+    <li>Hitung SE, t, dan p setiap koefisien lokal, R² lokal berbobot, serta uji kesesuaian dan simultan.</li>
+    <li>Petakan koefisien dan signifikansi, lalu klasifikasikan provinsi.</li>
+  </ol>
+  <p>Langkah-langkah ini sudah dipindahkan ke JavaScript dan berjalan di peramban Anda. Coba di <a href="#studio">bagian implementasi</a>.</p>
+  <figure style="margin:24px 0 0"><img id="flow" src="flow.png" alt="Diagram alir penelitian dari Tahap 1 pengembangan model sampai Tahap 8 interpretasi" style="width:100%;max-width:560px;border-radius:16px;display:block"><figcaption class="mute small" style="margin-top:8px">Gambar 3.1 Diagram alir penelitian.</figcaption></figure>
+</div></div>
+
+</div></section>
+
+<!-- BAGIAN 3 -->
+<section class="chapter ch3" id="hasil"><div class="k">3</div><div class="wrap" style="width:100%">
+  <p class="mute">Bagian tiga</p>
+  <h2 class="rv">Hasil dan implementasi</h2>
+  <p class="lead rv">Semua angka di bagian ini dihitung ulang langsung di peramban Anda dari data tesis, dengan mesin GTWMR yang sama dengan alat di bagian akhir.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div id="status" class="mute small">Menghitung model…</div>
+  <div class="g3" id="gof"></div>
+  <div class="g2" style="margin-top:40px">
+    <div class="card"><h3>Nilai dugaan terhadap aktual</h3>
+      <div class="ctrl"><div class="seg" id="scResp" role="group" aria-label="Respon"></div></div>
+      <div class="fig" id="scatter" style="min-height:340px"></div>
+      <div class="legend"><span style="color:#8c8fa0">● MLR</span><span style="color:var(--teal)">● GTWMR</span><span>garis = prediksi sempurna</span></div></div>
+    <div class="card"><h3>Perbandingan kebaikan fit</h3><div class="scroll"><table id="gofT"></table></div>
+      <p class="mute small" style="margin-top:10px">Mengikuti skrip R tesis: AIC MLR = N ln|Σ̂| + 2pq dengan Σ̂ = SSCP/(N − p), sedangkan AICc GTWMR memakai Σ̂<sub>Ω</sub>. Selisihnya kecil (917,29 vs 915,07) karena penalti kompleksitas GTWMR besar.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 class="rv" style="max-width:22ch">Setiap provinsi, setiap tahun, punya koefisiennya sendiri</h2>
+  <p class="lead">Pilih respon, prediktor, dan tahun. Warna teal berarti koefisien negatif (cakupan lebih tinggi, prevalensi lebih rendah); merah muda berarti positif. Provinsi yang pudar tidak signifikan pada α = 5%. Klik provinsi untuk melihat seluruh koefisiennya.</p>
+  <div class="ctrl">
+    <div class="seg" id="cResp" role="group" aria-label="Respon"></div>
+    <select id="cPred" aria-label="Prediktor"></select>
+    <div class="seg" id="cYear" role="group" aria-label="Tahun"></div>
+  </div>
+  <div class="map" id="cMap"></div>
+  <div class="legend" id="cLeg"></div>
+  <div class="card" id="provCard" style="margin-top:24px"><p class="mute">Klik provinsi pada peta untuk melihat 27 koefisien lokalnya.</p></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="g2">
+    <div><h3>Seberapa sering tiap prediktor signifikan</h3><p class="mute">Persentase dari 170 titik estimasi dengan p &lt; 0,05 (Tabel 4.5.10). Sanitasi layak (X4) paling konsisten untuk stunting.</p><div class="scroll"><table id="sigT"></table></div></div>
+    <div><h3>R² lokal</h3><p class="mute">R² berbobot di setiap titik estimasi (Fotheringham dkk., 2002), rata-rata lima tahun.</p>
+      <div class="ctrl"><div class="seg" id="rResp" role="group" aria-label="Respon"></div></div>
+      <div class="map" id="rMap"></div><div class="legend" id="rLeg"></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h3>Heatmap prediktor signifikan per provinsi-tahun</h3>
+  <p class="mute">Label sel menyebut prediktor yang signifikan; warna menunjukkan jumlahnya (Gambar 4.5.5–4.5.7).</p>
+  <div class="ctrl"><div class="seg" id="hResp" role="group" aria-label="Respon"></div></div>
+  <div class="scroll"><div class="hm" id="hm" style="min-width:640px"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="kebijakan"><div class="wrap">
+  <h2 class="rv" style="max-width:20ch">Empat kelompok provinsi, empat jenis intervensi</h2>
+  <p class="lead">Klasifikasi menggabungkan prevalensi 2024 terhadap rata-rata nasional, jumlah prediktor signifikan yang konsisten, dan stabilitas temporalnya (Tabel 4.8.1).</p>
+  <div class="map" id="kMap" style="margin-top:20px"></div>
+  <div class="g2" id="kCards" style="margin-top:28px"></div>
+  <div class="g2" style="margin-top:48px">
+    <div class="card"><h3>Periode kritis</h3><p>2019–2021 didominasi sanitasi (X4) dan air minum (X5). Sejak 2022 signifikansi menguat di Jawa dan Kalimantan dengan tambahan X2, X3, dan X8, bertepatan dengan dimulainya Tim Pendamping Keluarga PPS. Asosiasi ini temporal, bukan kausal.</p></div>
+    <div class="card"><h3>Rekomendasi nasional</h3><p>Sanitasi layak (74,7% titik signifikan untuk stunting), ASI eksklusif (49,4%), serta sanitasi dan air minum untuk wasting adalah determinan paling konsisten. Rekomendasinya: perluas cakupan di wilayah di bawah rata-rata, jaga kualitas di wilayah yang sudah tinggi, dan pantau agar efek protektifnya tidak melemah.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="g2">
+    <div><h2 style="font-size:clamp(28px,4vw,40px)">Kesimpulan</h2>
+      <p>GTWMR berhasil diformulasikan dengan estimator WLS multivariat, Σ̂ dengan derajat bebas efektif Satterthwaite, serta uji kesesuaian, simultan, dan parsial. Pada data 2019–2024, GTWMR menaikkan R² dari 41–53% menjadi 96–97,5% dan menurunkan RMSE sekitar tiga perempat. Signifikansi determinan berubah nyata antarprovinsi dan antartahun, sehingga kebijakan gizi tidak bisa seragam (<i>one-size-fits-all</i>).</p></div>
+    <div><h2 style="font-size:clamp(28px,4vw,40px)">Keterbatasan</h2>
+      <ul class="mute"><li>Data agregat provinsi menyembunyikan variasi kabupaten dan desa-kota.</li><li>Determinan lain seperti pendapatan dan pendidikan ibu tidak tersedia di dashboard.</li><li>Bandwidth seragam; Jakarta yang rapat dan Papua yang jarang mungkin butuh bandwidth adaptif.</li><li>Lima tahun belum mencakup seluruh masa transisi program TPK.</li></ul></div>
+  </div>
+</div></section>
+
+<!-- STUDIO -->
+<section class="chapter ch2" id="studio" style="min-height:60vh"><div class="k">↗</div><div class="wrap" style="width:100%">
+  <p class="mute">Implementasi</p>
+  <h2 class="rv">Jalankan GTWMR pada data Anda</h2>
+  <p class="lead rv">Unggah CSV panel dengan lokasi, waktu, koordinat, satu atau lebih respon, dan prediktor. Pencarian bandwidth, estimasi, dan semua uji berjalan di peramban; data tidak dikirim ke mana pun.</p>
+</div></section>
+
+<section class="band" style="padding-top:20px"><div class="wrap">
+  <div class="g2">
+    <div class="card">
+      <h3>1. Data</h3>
+      <div class="drop" id="drop"><p style="margin:0 0 10px">Seret file CSV ke sini, atau</p><input type="file" id="file" accept=".csv,.txt,text/csv"></div>
+      <div class="ctrl"><button id="loadThesis">Muat data tesis</button><button id="copyTpl">Salin template CSV</button></div>
+      <details><summary>Atau tempel data CSV</summary><textarea id="paste" placeholder="lokasi,tahun,lon,lat,Y1,Y2,X1,X2&#10;A,2021,106.8,-6.2,24.1,7.2,55.0,80.1"></textarea><button id="usePaste" style="margin-top:8px">Pakai teks ini</button></details>
+      <p class="mute small" id="dataInfo">Belum ada data.</p>
+      <p class="mute small">Format: satu baris per lokasi-waktu, pemisah koma atau titik koma, angka desimal dengan titik. Koordinat dalam derajat (atau satuan proyeksi apa pun, asal konsisten).</p>
+    </div>
+    <div class="card">
+      <h3>2. Peran kolom</h3>
+      <div id="mapCols" class="mute small">Muat data dulu.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:24px">
+    <h3>3. Bandwidth</h3>
+    <div class="ctrl">
+      <div class="seg" id="bwMode" role="group" aria-label="Mode bandwidth"><button data-m="auto" class="on">Grid otomatis (AICc)</button><button data-m="fixed">Tetapkan sendiri</button></div>
+    </div>
+    <div id="bwAuto" class="ctrl"><label class="inl">h<sub>S</sub> grid <input type="text" id="gHS" size="28"></label><label class="inl">h<sub>T</sub> grid <input type="text" id="gHT" size="14"></label></div>
+    <div id="bwFixed" class="ctrl" hidden><label class="inl">h<sub>S</sub> <input type="number" id="fHS" step="0.1" value="2"></label><label class="inl">h<sub>T</sub> <input type="number" id="fHT" step="0.1" value="2"></label></div>
+    <div class="ctrl"><button class="pri" id="run" disabled>Jalankan GTWMR</button><span class="mute small" id="runInfo"></span></div>
+    <div class="prog"><i id="bar"></i></div>
+  </div>
+  <div id="out" style="margin-top:24px"></div>
+</div></section>
+
+<footer><div class="wrap">
+  <p><strong style="color:var(--ink)">Pemodelan GTWMR untuk Kasus Malnutrisi Balita di Indonesia 2019–2024.</strong> Teguh Susanto, Program Studi Magister Matematika, Fakultas Sains dan Teknologi, Universitas Airlangga, 2026.</p>
+  <p>Data: Dashboard Percepatan Penurunan Stunting, Kemenkes/BKKBN. Batas provinsi: peta dasar BAKOSURTANAL 1:250.000 (via peta-indonesia-geojson), disederhanakan untuk tampilan. Koordinat titik regresi: ibu kota provinsi sesuai data tesis.</p>
+</div></footer>
+
+<dialog id="dv" aria-labelledby="dvT">
+  <div class="dvh"><h3 id="dvT"></h3><button id="dvX" aria-label="Tutup">✕</button>
+    <div id="dvLin"></div>
+    <details id="dvRefW"><summary>Rujukan</summary><ul id="dvRef"></ul></details></div>
+  <div id="dvBody"></div>
+  <div class="dvf"><div id="dvDots"></div><span id="dvCount"></span><button id="dvPrev">Sebelumnya</button><button id="dvAll">Tampilkan semua</button><button class="pri" id="dvNext">Langkah berikutnya</button></div>
+</dialog>
+<div id="tip" role="status"></div>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="gtwmr.js"></script>
+<script src="app.js"></script>
+<script src="deriv.js"></script>
+</body>
+</html>
